@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rent Book</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+
+{% include 'accounts/admin_navbar.html' %}
+
+<main class="max-w-md mx-auto mt-6 px-4">
+    <h2 class="text-2xl font-bold mb-4">Rent "{{ book.title }}"</h2>
+    <p class="mb-2"><strong>Author:</strong> {{ book.author }}</p>
+    <p class="mb-4"><strong>Available Copies:</strong> {{ book.copies }}</p>
+
+    <div class="bg-white p-6 rounded-lg shadow">
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="student_id" class="block mb-2 font-semibold">Select Student:</label>
+            <select name="student_id" id="student_id" required class="w-full p-2 border rounded mb-4">
+                <option value="" disabled selected>Select a student</option>
+                {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.username }} - {{ student.full_name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="due_date" class="block mb-2 font-semibold">Due Date:</label>
+            <input type="date" name="due_date" id="due_date" required class="w-full p-2 border rounded mb-4">
+
+            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Rent Book</button>
+            <a href="{% url 'admin_all_books' %}" class="bg-gray-500 text-white px-4 py-2 rounded ml-2">Cancel</a>
+        </form>
+    </div>
+</main>
+</body>
+</html>

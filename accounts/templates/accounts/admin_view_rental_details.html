@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin - Rental Details</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+{% include 'accounts/admin_navbar.html' %}
+
+<main class="max-w-7xl mx-auto mt-6 px-4">
+<h2 class="text-2xl font-bold mb-4">Rental Details</h2>
+
+<!-- Rentals Table -->
+<table class="min-w-full bg-white rounded shadow">
+<thead>
+<tr>
+    <th class="px-4 py-2">Student</th>
+    <th class="px-4 py-2">Book</th>
+    <th class="px-4 py-2">Issue Date</th>
+    <th class="px-4 py-2">Due Date</th>
+    <th class="px-4 py-2">Returned</th>
+    <th class="px-4 py-2">Fine</th>
+</tr>
+</thead>
+<tbody>
+{% for rental in rentals %}
+<tr class="text-center border-t">
+    <td>{{ rental.student.full_name }} ({{ rental.student.username }})</td>
+    <td>{{ rental.book.title }}</td>
+    <td>{{ rental.issue_date }}</td>
+    <td>{{ rental.due_date }}</td>
+    <td>{% if rental.returned %}Yes{% else %}No{% endif %}</td>
+    <td>
+        {% if rental.fine > 0 %}
+            <span class="text-red-500">₹{{ rental.fine }}</span>
+        {% else %}
+            <span class="text-green-500">No Fine</span>
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" class="text-center text-gray-500 py-4">No rental records found.</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</main>
+</body>
+</html>

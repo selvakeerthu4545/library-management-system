@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Rentals</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+    <style>
+        table {
+            border-collapse: separate;
+            border-spacing: 0 10px; /* More spacing between rows */
+            width: 100%;
+        }
+        thead tr {
+            background-color: #b3e5fc; /* Blue header */
+            color: black; /* White text for header */
+        }
+        th, td {
+            padding: 18px 22px; /* Larger cell size */
+            text-align: center;
+            font-size: 15px;
+        }
+        tbody tr {
+            background-color: #f9fafb; /* Light background */
+            color: black; /* Black font */
+            transition: background 0.3s ease;
+        }
+        tbody tr:hover {
+            background-color: #dbeafe; /* Light blue hover */
+        }
+        table {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+{% include 'accounts/student_navbar.html' %}
+
+<main class="max-w-7xl mx-auto mt-6 px-4">
+    <h1 class="text-2xl font-bold mb-4">My Rentals</h1>
+
+    {% if rentals %}
+    <table>
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Rented On</th>
+                <th>Due Date</th>
+                <th>Fine (Rs)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.book.title }}</td>
+                <td>{{ rental.rent_date|date:"Y-m-d" }}</td>
+                <td>{{ rental.due_date|date:"Y-m-d" }}</td>
+                <td>{{ rental.fine }}</td>
+                <td>
+                    {% if rental.returned %}
+                        Returned
+                    {% elif rental.due_date < today %}
+                        Overdue
+                    {% else %}
+                        On Time
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="text-gray-500 py-4">No rentals found.</p>
+    {% endif %}
+</main>
+</body>
+</html>

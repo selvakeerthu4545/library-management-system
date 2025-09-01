@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rented Books</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+<style>
+    body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    h2 {
+        color: #374151;
+        letter-spacing: 0.5px;
+    }
+    table {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        width: 100%;
+    }
+    table thead th {
+        background-color: #000000;
+        color: #ffffff;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 12px;
+        border-radius: 6px 6px 0 0;
+    }
+    table tbody tr {
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    table td {
+        padding: 14px 12px;
+        text-align: center;
+        border-top: 1px solid #e5e7eb;
+    }
+    td:nth-child(5) {
+        font-weight: 600;
+    }
+    td:nth-child(5):not(:empty) {
+        color: #dc2626;
+    }
+    a {
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        display: inline-block;
+    }
+    a:hover {
+        transform: scale(1.08);
+    }
+    .returned-text {
+        color: #059669;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body class="bg-gray-100">
+
+{% include 'accounts/admin_navbar.html' %}
+
+<main class="max-w-7xl mx-auto mt-6 px-4">
+    <h2 class="text-2xl font-bold mb-4">Rented Books</h2>
+
+    <!-- 🔍 Search form -->
+    <form method="GET" action="{% url 'admin_rendered_books' %}" class="mb-4 flex">
+        <input type="text" 
+               name="q" 
+               placeholder="Search by Book Title, Author, Student Name or Reg No..."
+               value="{{ query|default:'' }}"
+               class="flex-1 px-4 py-2 border border-gray-300 rounded-l focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button type="submit" 
+                class="bg-blue-600 text-white px-4 py-2 rounded-r hover:bg-blue-700">
+            Search
+        </button>
+    </form>
+
+    <table class="min-w-full rounded">
+        <thead>
+            <tr>
+                <th>Book Title</th>
+                <th>Rented By</th>
+                <th>Rented On</th>
+                <th>Due Date</th>
+                <th>Fine (Rs)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.book.title }}</td>
+                <td>{{ rental.student.full_name }} ({{ rental.student.reg_no }})</td>
+                <td>{{ rental.rent_date|date:"Y-m-d" }}</td>
+                <td>{{ rental.due_date|date:"Y-m-d" }}</td>
+                <td>
+                    {% if rental.current_fine > 0 %}
+                        {{ rental.current_fine }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not rental.returned %}
+                        <a href="{% url 'admin_mark_returned' rental.id %}" 
+                           class="bg-green-500 text-white px-3 py-1 rounded">
+                           Return
+                        </a>
+                    {% else %}
+                        <span class="returned-text">Returned</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-gray-500 py-4">
+                    No rented books currently.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

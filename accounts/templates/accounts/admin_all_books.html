@@ -1,0 +1,165 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - All Books</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+<!-- Internal CSS -->
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        letter-spacing: 0.5px;
+    }
+
+    button, a {
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    button:hover, a:hover {
+        transform: scale(1.05);
+    }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        width: 100%;
+    }
+
+    table thead th {
+        background-color: #000000;
+        color: #ffffff;
+        text-transform: uppercase;
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        padding: 14px;
+        border-radius: 6px 6px 0 0;
+    }
+
+    table tbody tr {
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    table td {
+        padding: 14px 12px;
+        text-align: center;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    #add-book-form input {
+        transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+    #add-book-form input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+        outline: none;
+    }
+
+    li {
+        margin-bottom: 5px;
+    }
+</style>
+</head>
+<body class="bg-gray-100">
+
+{% include 'accounts/admin_navbar.html' %}
+
+<main class="max-w-7xl mx-auto mt-6 px-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-gray-700">All Books</h2>
+        <button id="add-book-btn" class="bg-blue-500 text-white px-4 py-2 rounded">Add New Book</button>
+    </div>
+
+    <!-- 🔍 Search Form -->
+    <form method="get" action="" class="mb-4 flex">
+        <input type="text" name="q" placeholder="Search by Title or Author"
+               value="{{ request.GET.q }}"
+               class="w-full p-2 border rounded-l">
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-r">Search</button>
+    </form>
+
+    <!-- Add Book Form -->
+    <div id="add-book-form" class="bg-white p-6 rounded-lg shadow mb-6 hidden">
+        {% if messages %}
+            <ul>
+                {% for message in messages %}
+                    <li class="text-green-500 font-semibold">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <form method="POST" action="">
+            {% csrf_token %}
+            <input type="text" name="title" placeholder="Title" required 
+                   class="w-full p-2 border rounded mb-2 placeholder-gray-400 focus:placeholder-transparent">
+            <input type="text" name="author" placeholder="Author" required 
+                   class="w-full p-2 border rounded mb-2 placeholder-gray-400 focus:placeholder-transparent">
+            <input type="text" name="isbn" placeholder="ISBN" required 
+                   class="w-full p-2 border rounded mb-2 placeholder-gray-400 focus:placeholder-transparent">
+            <input type="number" name="copies" placeholder="Number of Copies" required min="1" 
+                   class="w-full p-2 border rounded mb-2 placeholder-gray-400 focus:placeholder-transparent">
+            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded">Add Book</button>
+        </form>
+    </div>
+
+    <!-- Books Table -->
+    <table class="min-w-full rounded">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Available Copies</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr class="text-center">
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.isbn }}</td>
+                <td>
+                    {% if book.copies > 0 %}
+                        {{ book.copies }}
+                    {% else %}
+                        <span class="text-red-500 font-semibold">Not Available</span>
+                    {% endif %}
+                </td>
+                <td class="space-x-2">
+                    <a href="{% url 'admin_edit_book' book.id %}" class="bg-yellow-500 text-white px-3 py-1 rounded">Edit</a>
+                    <a href="{% url 'admin_delete_book' book.id %}" class="bg-red-500 text-white px-3 py-1 rounded">Delete</a>
+                    {% if book.copies > 0 %}
+                        <a href="{% url 'admin_rent_book' book.id %}" class="bg-green-500 text-white px-3 py-1 rounded">Rent</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-gray-500 py-4">No books available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+
+<script>
+const addBtn = document.getElementById('add-book-btn');
+const addForm = document.getElementById('add-book-form');
+if(addBtn){
+    addBtn.addEventListener('click', () => addForm.classList.toggle('hidden'));
+}
+</script>
+
+</body>
+</html>

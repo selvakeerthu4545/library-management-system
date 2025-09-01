@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-r from-blue-50 via-gray-100 to-blue-100 min-h-screen">
+
+{% include 'accounts/student_navbar.html' %}
+
+<main class="max-w-5xl mx-auto mt-10 px-6">
+    
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h2 class="text-3xl font-extrabold text-gray-800">My Profile</h2>
+        <p class="text-gray-600 mt-2">Welcome back, {{ user.full_name }} 👋</p>
+    </div>
+
+    <!-- Profile Card -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+        <div class="flex items-center space-x-6 mb-6">
+            <div class="w-20 h-20 rounded-full bg-blue-500 flex items-center justify-center text-white text-2xl font-bold shadow">
+                {{ user.full_name|slice:":1" }}
+            </div>
+            <div>
+                <h3 class="text-2xl font-semibold text-gray-800">{{ user.full_name }}</h3>
+                <p class="text-gray-500">@{{ user.username }}</p>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 text-gray-700">
+            <p><span class="font-semibold text-gray-900">📧 Email:</span> {{ user.email }}</p>
+            <p><span class="font-semibold text-gray-900">🎓 Department:</span> {{ user.department }}</p>
+            <p><span class="font-semibold text-gray-900">🆔 Registration Number:</span> {{ user.reg_no }}</p>
+            <p><span class="font-semibold text-gray-900">📅 Batch:</span> {{ user.batch }}</p>
+        </div>
+    </div>
+
+   
+</main>
+</body>
+</html>

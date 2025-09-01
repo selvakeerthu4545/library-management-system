@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Books</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+<!-- Internal CSS -->
+<style>
+    body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        color: #374151; /* gray-700 */
+        letter-spacing: 0.5px;
+    }
+
+    /* Table styling */
+    table {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        width: 100%;
+    }
+
+    table thead th {
+        background-color: #b3e5fc; /* Mild Aqua Blue */
+        color: black;
+        padding: 12px;
+        text-align: center;
+        font-size: 16px;
+    }
+
+    table tbody tr {
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    table tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    table td {
+        padding: 14px 12px;
+        text-align: center;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    td span.text-red-500 {
+        font-weight: 600;
+    }
+
+    button {
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    button:hover {
+        transform: scale(1.08);
+    }
+</style>
+</head>
+<body class="bg-gray-100">
+
+{% include 'accounts/student_navbar.html' %}
+
+<main class="max-w-7xl mx-auto mt-6 px-4">
+    <h2 class="text-2xl font-bold mb-4">All Books</h2>
+
+    <!-- 🔍 Search Form -->
+    <form method="get" class="mb-4 flex space-x-2">
+        <input 
+            type="text" 
+            name="q" 
+            placeholder="Search by title or author" 
+            value="{{ request.GET.q }}" 
+            class="w-full p-2 border rounded"
+        >
+        <button 
+            type="submit" 
+            class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+        >
+            Search
+        </button>
+    </form>
+
+    <table class="min-w-full rounded">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Copies</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.isbn }}</td>
+                <td>
+                    {% if book.copies > 0 %}
+                        {{ book.copies }}
+                    {% else %}
+                        <span class="text-red-500">Not Available</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if book.copies > 0 %}
+                    <form method="POST" action="{% url 'student_all_books' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="book_id" value="{{ book.id }}">
+                        <button type="submit" class="bg-green-500 px-3 py-1 text-white rounded">
+                            Rent
+                        </button>
+                    </form>
+                    {% else %}
+                        <span class="text-gray-400">Cannot Rent</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center py-4 text-gray-500">No books available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
