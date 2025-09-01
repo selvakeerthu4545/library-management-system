@@ -244,8 +244,11 @@ def admin_delete_student(request, student_id):
 @login_required
 @user_passes_test(is_admin)
 def admin_rendered_books(request):
+    today = timezone.now().date()
     query = request.GET.get("q")
-    rentals = Rental.objects.select_related("book", "student").all()
+
+    # Only fetch rentals that are NOT returned
+    rentals = Rental.objects.select_related("book", "student").filter(returned=False)
 
     if query:
         rentals = rentals.filter(
@@ -255,15 +258,40 @@ def admin_rendered_books(request):
             Q(student__reg_no__icontains=query)
         )
 
-    today = timezone.now().date()
+    # Calculate fines and send due-date reminders
     for rental in rentals:
-        if not rental.returned and rental.due_date and rental.due_date < today:
-            days_overdue = (today - rental.due_date).days
-            rental.current_fine = days_overdue * 10
+        if rental.due_date:
+            if rental.due_date == today:
+                # Due date reminder email
+                subject = "Book Due Today Reminder"
+                message = (
+                    f"Dear {rental.student.first_name},\n\n"
+                    f"The book '{rental.book.title}' you rented is due today ({rental.due_date}).\n"
+                    "Please return it on time to avoid fines.\n"
+                    "Note: Rs.10 per day fine will be applied if the book is returned late."
+                )
+                send_notification_email(subject, message, rental.student.email)
+            elif rental.due_date < today:
+                # Overdue fine calculation
+                days_overdue = (today - rental.due_date).days
+                rental.current_fine = days_overdue * 10
+
+                # Overdue email reminder
+                subject = "Book Overdue Reminder"
+                message = (
+                    f"Dear {rental.student.first_name},\n\n"
+                    f"The book '{rental.book.title}' you rented was due on {rental.due_date}.\n"
+                    f"It is now {days_overdue} day(s) overdue.\n"
+                    f"Current fine: Rs.{rental.current_fine}\n"
+                    "Please return it as soon as possible."
+                )
+                send_notification_email(subject, message, rental.student.email)
+            else:
+                rental.current_fine = 0
         else:
             rental.current_fine = 0
 
-    return render(request, "accounts/admin_rendered_books.html", {"rentals": rentals})
+    return render(request, "accounts/admin_rendered_books.html", {"rentals": rentals, "query": query})
 
 
 @login_required
